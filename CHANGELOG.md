@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.1
+
+- **Raid run history fix:** Fixed raid runs (such as The Barrow Deeps) splitting into multiple entries during the same raid after wipes, corpse runs, breaks, or loading screens—raids now stay grouped cleanly by your raid lockout.
+
 ## v1.0.0
 
 - Initial standalone release of **RollVault** for World of Warcraft: Forever, extracted from **ReadyToWork**.

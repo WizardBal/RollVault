@@ -1,6 +1,6 @@
 # RollVault
 
-Modern loot rolls, Auto-Greed/Pass rules, compact chat rolls, a 4-edge searchable Loot Window, and dungeon/raid run history for **World of Warcraft: Forever** (`v1.0.0`).
+Modern loot rolls, Auto-Greed/Pass rules, compact chat rolls, a 4-edge searchable Loot Window, and dungeon/raid run history for **World of Warcraft: Forever** (`v1.0.1`).
 
 > **Using ReadyToWork?** ReadyToWork already includes Loot Rolls built in. If you only want loot rolls and loot history on their own, install **RollVault** standalone. If both addons are enabled together, ReadyToWork automatically stands down its built-in module—and RollVault imports your existing rules and history on first login.
 
