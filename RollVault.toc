@@ -6,7 +6,7 @@
 ## SavedVariables: RollVaultDB
 ## OptionalDeps: ReadyToWork, ForeverDungeonJournal
 ## IconTexture: Interface\AddOns\RollVault\Media\icon_rollvault.png
-# ## X-Curse-Project-ID: YOUR_CURSE_PROJECT_ID
+## X-Curse-Project-ID: 1899314
 # ## X-Wago-ID: YOUR_WAGO_PROJECT_ID
 
 Core\App.lua
