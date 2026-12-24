@@ -50,22 +50,63 @@ local function LootRunsList()
   return runs
 end
 
-local function CycleLootAutoRule(rec)
+local function SetLootAutoRule(rec, rule)
   local lr = Helper.LootRoll
   if not (rec and rec.itemID and lr and lr.SetAutoRule) then return end
-  local cur = lr.GetAutoRule and lr.GetAutoRule(rec.itemID) or nil
-  local nxt = (cur == nil and "greed") or (cur == "greed" and "pass") or nil
-  StoreEdit("lootRoll", "Cycle auto-roll rule", function()
-    lr.SetAutoRule(rec.itemID, nxt, rec.link or rec.name)
+  local label = (rule == "greed" and "Always Greed item")
+    or (rule == "pass" and "Always Pass item")
+    or "Clear auto-roll rule"
+  StoreEdit("lootRoll", label, function()
+    lr.SetAutoRule(rec.itemID, rule, rec.link or rec.name)
   end)
   if lr.RefreshRulesManager then lr.RefreshRulesManager() end
   if Helper.RefreshSettings then Helper.RefreshSettings("Loot rolls") end
 end
 
+local function CycleLootAutoRule(rec)
+  local lr = Helper.LootRoll
+  if not (rec and rec.itemID and lr and lr.SetAutoRule) then return end
+  local cur = lr.GetAutoRule and lr.GetAutoRule(rec.itemID) or nil
+  local nxt = (cur == nil and "greed") or (cur == "greed" and "pass") or nil
+  SetLootAutoRule(rec, nxt)
+end
+
+local function LootRunItemCount(run)
+  if type(run) ~= "table" then return 0 end
+  local lr = Helper.LootRoll
+  if lr and type(lr.RunStats) == "function" and not run.isWorld then
+    local c = lr.RunStats(run)
+    if type(c) == "number" then return c end
+  end
+  if type(run.items) == "table" then return #run.items end
+  return tonumber(run.itemCount) or 0
+end
+
+local function ResolveSelectedRunIdx(mgr, runs)
+  if mgr.state.runId ~= nil then
+    for i = 1, #runs do
+      if runs[i] and runs[i].id == mgr.state.runId then
+        mgr.state.runIdx = i
+        return i
+      end
+    end
+    mgr.state.runId = nil
+    mgr.state.runIdx = nil
+    return nil
+  end
+  if mgr.state.runIdx and runs[mgr.state.runIdx] then
+    mgr.state.runId = runs[mgr.state.runIdx].id
+    return mgr.state.runIdx
+  end
+  mgr.state.runIdx = nil
+  return nil
+end
+
 local lootHistoryMgr = Manager.Create({
   frameName = "RollVaultLootHistoryWindow",
+  icon = "INV_Misc_Dice_01",
   title = "Loot roll history",
-  width = 660,
+  width = 680,
   metaWidth = 175,
   searchPlaceholder = "Search item, dungeon, winner, or roller...",
   defaultFilter = "all",
@@ -76,30 +117,95 @@ local lootHistoryMgr = Manager.Create({
     { key = "auto", label = "Auto", width = 72 },
   },
   barMode = "actions",
-  barHint = "Right-click any row to cycle Auto-Greed / Auto-Pass rule",
+  barHint = "Click Rule to choose Auto-Greed / Auto-Pass (or right-click a row to cycle)",
   barButtons = {
     {
       key = "runCycle",
       label = "Run: All runs",
-      width = 148,
+      width = 190,
+      dropdown = true,
       labelFn = function(mgr)
         local runs = LootRunsList()
-        local idx = mgr.state.runIdx
+        local idx = ResolveSelectedRunIdx(mgr, runs)
         if idx and runs[idx] then
           local name = tostring(runs[idx].dungeon or ("Run #" .. idx))
-          if #name > 16 then name = name:sub(1, 15) .. ".." end
+          if #name > 18 then name = name:sub(1, 17) .. ".." end
           return "Run: " .. name
         end
         return ("Run: All (%d)"):format(#runs)
       end,
-      isActive = function(mgr) return mgr.state.runIdx ~= nil end,
-      onClick = function(mgr)
+      isActive = function(mgr) return mgr.state.runId ~= nil or mgr.state.runIdx ~= nil end,
+      getMenu = function(mgr)
         local runs = LootRunsList()
-        if #runs == 0 then mgr.state.runIdx = nil; return end
-        if not mgr.state.runIdx then mgr.state.runIdx = 1
-        elseif mgr.state.runIdx < #runs then mgr.state.runIdx = mgr.state.runIdx + 1
-        else mgr.state.runIdx = nil end
-        mgr.page = 1
+        local activeIdx = ResolveSelectedRunIdx(mgr, runs)
+        local totalRolls = 0
+        local worldIdx, worldCount = nil, 0
+        for i = 1, #runs do
+          local c = LootRunItemCount(runs[i])
+          totalRolls = totalRolls + c
+          if runs[i] and runs[i].isWorld then
+            worldIdx, worldCount = i, c
+          end
+        end
+
+        local items = {}
+        items[#items + 1] = {
+          label = "All runs",
+          meta = ("%d %s"):format(totalRolls, totalRolls == 1 and "roll" or "rolls"),
+          selected = activeIdx == nil,
+          onSelect = function()
+            mgr.state.runId = nil
+            mgr.state.runIdx = nil
+            mgr.page = 1
+          end,
+        }
+        if worldIdx then
+          items[#items + 1] = {
+            label = "World Loot",
+            meta = ("%d %s"):format(worldCount, worldCount == 1 and "roll" or "rolls"),
+            selected = activeIdx == worldIdx,
+            onSelect = function()
+              mgr.state.runId = "world"
+              mgr.state.runIdx = worldIdx
+              mgr.page = 1
+            end,
+          }
+        end
+
+        local hasDungeon = false
+        for i = 1, #runs do
+          if runs[i] and not runs[i].isWorld then hasDungeon = true; break end
+        end
+        if hasDungeon then
+          items[#items + 1] = { divider = true }
+          for i = 1, #runs do
+            local run = runs[i]
+            if run and not run.isWorld then
+              local count = LootRunItemCount(run)
+              local dName = tostring(run.dungeon or ("Run #" .. i))
+              local ts = (type(run.startedAt) == "number" and type(date) == "function")
+                and date("%b %d %H:%M", run.startedAt) or nil
+              local meta = ts and ("%d · %s"):format(count, ts) or ("%d %s"):format(count, count == 1 and "roll" or "rolls")
+              local rId, rIdx = run.id, i
+              items[#items + 1] = {
+                label = dName,
+                meta = meta,
+                selected = activeIdx == rIdx,
+                onSelect = function()
+                  mgr.state.runId = rId
+                  mgr.state.runIdx = rIdx
+                  mgr.page = 1
+                end,
+              }
+            end
+          end
+        end
+
+        return {
+          title = ("Select run (%d saved)"):format(#runs),
+          width = 290,
+          items = items,
+        }
       end,
     },
     {
@@ -113,16 +219,19 @@ local lootHistoryMgr = Manager.Create({
       end,
     },
   },
-  onOpen = function(mgr) mgr.state.runIdx = nil end,
+  onOpen = function(mgr)
+    mgr.state.runId = nil
+    mgr.state.runIdx = nil
+  end,
   getData = function(mgr)
     local lr = Helper.LootRoll
     local runs = LootRunsList()
-    if mgr.state.runIdx and not runs[mgr.state.runIdx] then mgr.state.runIdx = nil end
+    local selectedIdx = ResolveSelectedRunIdx(mgr, runs)
 
     local items = {}
     local wonCount, needCount, autoCount = 0, 0, 0
-    local startR = mgr.state.runIdx or 1
-    local endR = mgr.state.runIdx or #runs
+    local startR = selectedIdx or 1
+    local endR = selectedIdx or #runs
 
     for rIdx = startR, endR do
       local run = runs[rIdx]
@@ -200,10 +309,37 @@ local lootHistoryMgr = Manager.Create({
               rec.actions = {
                 {
                   label = ruleLbl,
-                  width = 62,
+                  width = 74,
+                  dropdown = true,
                   primary = rule == "greed",
                   danger = rule == "pass",
-                  onClick = function(r) CycleLootAutoRule(r) end,
+                  getMenu = function(r)
+                    local cur = (r.itemID and lr and lr.GetAutoRule) and lr.GetAutoRule(r.itemID) or nil
+                    return {
+                      title = "Auto-roll rule",
+                      width = 212,
+                      items = {
+                        {
+                          label = "Ask every time",
+                          meta = "No rule",
+                          selected = cur == nil,
+                          onSelect = function() SetLootAutoRule(r, nil) end,
+                        },
+                        {
+                          label = "Always Greed",
+                          color = { 1.0, 0.86, 0.36, 1 },
+                          selected = cur == "greed",
+                          onSelect = function() SetLootAutoRule(r, "greed") end,
+                        },
+                        {
+                          label = "Always Pass",
+                          color = { 0.98, 0.46, 0.48, 1 },
+                          selected = cur == "pass",
+                          onSelect = function() SetLootAutoRule(r, "pass") end,
+                        },
+                      },
+                    }
+                  end,
                 },
               }
             end
@@ -312,6 +448,7 @@ end
 
 local charactersMgr = Manager.Create({
   frameName = "RollVaultCharactersWindow",
+  icon = "INV_Misc_Gear_01",
   title = "Character settings copy & cleanup",
   width = 640,
   metaWidth = 158,
