@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: RollVault
+## Notes: Modern movable loot roll cards with live party votes, BoP auto-confirm, Auto-Greed/Pass rules, compact chat rolls, a 4-edge searchable Loot Window, and dungeon/raid run history for World of Warcraft: Forever.
+## Author: Bal
+## Version: 1.0.0
+## SavedVariables: RollVaultDB
+## OptionalDeps: ReadyToWork, ForeverDungeonJournal
+## IconTexture: Interface\AddOns\RollVault\Media\icon_rollvault.png
+# ## X-Curse-Project-ID: YOUR_CURSE_PROJECT_ID
+# ## X-Wago-ID: YOUR_WAGO_PROJECT_ID
+
+Core\App.lua
+Core\Core.lua
+Core\Features.lua
+Core\Migrate.lua
+Core\Store.lua
+Core\Frames.lua
+Core\LootWindow.lua
+LootRoll.lua
+LootRollChat.lua
+LootRollDrawer.lua
+UI\Widgets.lua
+UI\Manager.lua
+UI\Options.lua
+UI\Window.lua
+UI\Unlock.lua
+UI\MinimapButton.lua
+UI\Managers.lua
+UI\Entry.lua

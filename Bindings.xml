@@ -1,0 +1,7 @@
+<Bindings>
+	<Binding name="ROLLVAULT_SETTINGS" category="RollVault">RollVault_Binding("settings")</Binding>
+	<Binding name="ROLLVAULT_UNLOCK" category="RollVault">RollVault_Binding("unlock")</Binding>
+	<Binding name="ROLLVAULT_LOOT_NEED" category="RollVault">RollVault_Binding("loot need")</Binding>
+	<Binding name="ROLLVAULT_LOOT_GREED" category="RollVault">RollVault_Binding("loot greed")</Binding>
+	<Binding name="ROLLVAULT_LOOT_PASS" category="RollVault">RollVault_Binding("loot pass")</Binding>
+</Bindings>

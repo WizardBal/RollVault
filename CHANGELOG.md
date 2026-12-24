@@ -1,0 +1,10 @@
+# Changelog
+
+## v1.0.0
+
+- Initial standalone release of **RollVault** for World of Warcraft: Forever, extracted from **ReadyToWork**.
+- Modern and High-Contrast movable loot roll cards (enabled out of the box) with live party votes, accidental-click guard, automatic Bind on Pickup confirmation, and queued Need / Greed / Pass keybinds.
+- Per-character Auto-Greed and Auto-Pass rules with a searchable rules manager and one-click rule toggling from roll cards or history.
+- Compact expandable chat rolls with hover previews, plus an optional 4-edge searchable, animated Loot Window with translucent loot notifications and per-run dungeon, raid, and world loot history (5–100 runs).
+- Clean Settings window with Smart Undo, draggable minimap button (compatible with Minimap Fan), and Blizzard Options / Keybindings integration.
+- Automatically imports existing loot roll settings, rules, and history from ReadyToWork on first login, while ReadyToWork stands down cleanly if both are enabled.
