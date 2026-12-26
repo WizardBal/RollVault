@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.2
+
+- **All-Pass duplicate fix:** Fixed an issue where items everyone passed on (including Auto-Pass items) could appear twice in your Loot Window and loot roll history. Existing duplicates from recent runs are cleaned up automatically on reload.
+
 ## v1.0.1
 
 - **Raid run history fix:** Fixed raid runs (such as The Barrow Deeps) splitting into multiple entries during the same raid after wipes, corpse runs, breaks, or loading screens—raids now stay grouped cleanly by your raid lockout.

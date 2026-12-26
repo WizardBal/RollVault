@@ -2,7 +2,7 @@
 ## Title: RollVault
 ## Notes: Modern movable loot roll cards with live party votes, BoP auto-confirm, Auto-Greed/Pass rules, compact chat rolls, a 4-edge searchable Loot Window, and dungeon/raid run history for World of Warcraft: Forever.
 ## Author: Bal
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: RollVaultDB
 ## OptionalDeps: ReadyToWork, ForeverDungeonJournal
 ## IconTexture: Interface\AddOns\RollVault\Media\icon_rollvault.png
