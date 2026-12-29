@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.4
+
+- **Multi-copy raid loot fix:** Fixed receiving a won item from one copy of a raid drop prematurely closing another copy still being rolled on, extended raid roll tracking to cover full 5-minute 40-player rolls, and automatically cleans up previously mixed-up multi-drop raid entries on reload.
+
 ## v1.0.3
 
 - **Raid multi-drop roll fix:** Fixed duplicate and mixed-up roll cards when a raid boss drops multiple copies of the same item at once (such as Tier helms on Onyxia) so every copy tracks its own votes and winner cleanly.
