@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.5
+
+- **Strict per-drop roll isolation:** Tightened late roll matching so a player's roll on one copy of a multi-drop raid item can never bleed onto another copy that just finished rolling.
+
 ## v1.0.4
 
 - **Multi-copy raid loot fix:** Fixed receiving a won item from one copy of a raid drop prematurely closing another copy still being rolled on, extended raid roll tracking to cover full 5-minute 40-player rolls, and automatically cleans up previously mixed-up multi-drop raid entries on reload.
